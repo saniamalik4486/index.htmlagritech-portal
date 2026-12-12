@@ -1,0 +1,1809 @@
+
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGRI-TECH COMMAND OS — Single-Login Company Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', system-ui, sans-serif; }
+    body {
+      background-color: #020617;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(34, 211, 238, 0.12), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.11), transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.08), transparent 40%),
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #f8fafc;
+      transition: background 0.4s ease;
+    }
+
+    body.laser-mode {
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(236, 72, 153, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 18%, rgba(34, 211, 238, 0.24), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.22), transparent 44%),
+        linear-gradient(rgba(34, 211, 238, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(236, 72, 153, 0.07) 1px, transparent 1px);
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    body.laser-mode .glass-card {
+      border-color: rgba(236, 72, 153, 0.42);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.16), 0 0 16px rgba(236, 72, 153, 0.14);
+    }
+
+    .btn-neon {
+      transition: all 0.2s ease;
+    }
+    .btn-neon:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .beacon-red {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: #ef4444;
+      box-shadow: 0 0 12px #ef4444, 0 0 22px #ef4444;
+      animation: blinkBeacon 1.2s infinite ease-in-out;
+    }
+    @keyframes blinkBeacon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.8); }
+    }
+
+    .cctv-scanline {
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                          -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[200] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1: SECURE ROLE-BASED LOGIN                                     -->
+  <!-- ===================================================================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-7 sm:p-8 border border-cyan-400/35 shadow-[0_0_50px_rgba(34,211,238,0.16)]">
+      <div class="text-center mb-6">
+        <div class="relative inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 via-emerald-400 to-teal-500 text-slate-950 font-black text-2xl shadow-[0_0_30px_rgba(34,211,238,0.45)] mb-3">
+          AT
+          <span class="beacon-red absolute -top-1 -right-1"></span>
+        </div>
+        <h1 id="loginBrandTitle" class="text-xl sm:text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-300 via-emerald-300 to-amber-300 bg-clip-text text-transparent">
+          AGRI-TECH COMMAND OS
+        </h1>
+        <p id="loginBrandSub" class="text-xs text-slate-400 mt-1 font-medium tracking-wide uppercase">
+          Bagalpur Central Hub • 4-Site Integrated Portal
+        </p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Username / Staff ID</label>
+          <input id="loginUsername" type="text" required autocomplete="off" placeholder="admin / hr / shop"
+            class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+          <input id="loginPassword" type="password" required placeholder="••••"
+            class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 outline-none" />
+        </div>
+        <div id="loginError" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-3 py-2 text-xs text-rose-300 font-semibold"></div>
+        <button type="submit" class="btn-neon w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 via-emerald-400 to-teal-400 text-slate-950 font-extrabold text-sm shadow-[0_0_24px_rgba(34,211,238,0.35)]">
+          Sign In to Command Portal
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-800">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold text-center mb-2.5">One-Click Role Demo Login</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="quickLogin('admin','1234')" class="py-2 px-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 text-[11px] font-bold transition">
+            Admin
+          </button>
+          <button type="button" onclick="quickLogin('hr','1234')" class="py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[11px] font-bold transition">
+            HR / Office
+          </button>
+          <button type="button" onclick="quickLogin('shop','1234')" class="py-2 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold transition">
+            Shop POS
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 2: MAIN AUTHENTICATED PORTAL SHELL                             -->
+  <!-- ===================================================================== -->
+  <div id="portalShell" class="hidden min-h-screen flex">
+
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="portalSidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-slate-950/95 border-r border-slate-800/90 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-4">
+        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-400 text-slate-950 font-black text-sm flex items-center justify-center shadow-[0_0_16px_rgba(34,211,238,0.4)]">
+              AT
+              <span class="beacon-red absolute -top-1 -right-1"></span>
+            </div>
+            <div>
+              <div id="sidebarBrandTitle" class="text-sm font-black text-white leading-tight tracking-tight">COMMAND OS</div>
+              <div id="sidebarBrandSub" class="text-[10px] text-cyan-400 font-semibold">Bagalpur Central Hub</div>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1">✕</button>
+        </div>
+
+        <!-- Logged-In User Badge -->
+        <div class="mt-4 p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <div id="userDisplayName" class="text-xs font-extrabold text-white truncate">Owner / Master Admin</div>
+          <div class="flex items-center justify-between mt-1.5">
+            <span id="userRoleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold border">ADMIN</span>
+            <button onclick="logoutPortal()" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold">Logout</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Navigation -->
+        <nav id="sidebarNav" class="mt-5 space-y-1.5"></nav>
+      </div>
+
+      <!-- Sidebar Footer: Neon / Festival Laser Glow Toggle -->
+      <div class="p-4 border-t border-slate-800 space-y-2.5">
+        <button id="laserModeBtn" onclick="toggleLaserMode()" class="btn-neon w-full py-2 px-3 rounded-xl bg-gradient-to-r from-fuchsia-600/25 via-cyan-500/25 to-emerald-500/25 border border-cyan-400/40 text-xs font-bold text-cyan-200 flex items-center justify-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-ping"></span>
+          <span id="laserModeLabel">Normal Neon Glow</span>
+        </button>
+        <div class="text-[10px] text-slate-500 text-center">
+          <span id="sidebarVersionTag">v2.5 Live</span> • 4-Site Hub
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- LIVE ADMIN ANNOUNCEMENT BANNER -->
+      <div id="liveNoticeBar" class="hidden bg-gradient-to-r from-cyan-500/20 via-emerald-500/20 to-amber-500/20 border-b border-cyan-400/35 px-4 py-2 text-xs font-semibold text-cyan-200 flex items-center justify-center gap-2 text-center">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span id="liveNoticeText"></span>
+      </div>
+
+      <!-- TOP STATUS BAR -->
+      <header class="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h2 id="pageHeaderTitle" class="text-sm sm:text-base font-extrabold text-white truncate">Executive P&amp;L &amp; Balance</h2>
+            <p class="text-[11px] text-slate-400 truncate">1 JioAirFiber Backbone • Live 4-Site Telemetry</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Hub Online
+          </span>
+          <span id="liveClock" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-mono text-cyan-300">--:--</span>
+        </div>
+      </header>
+
+      <!-- MAIN SCROLLABLE WORKSPACE -->
+      <main class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-6">
+
+        <!-- =============================================================== -->
+        <!-- MODULE 1: EXECUTIVE P&L & COMPANY BALANCE (LIVE/DAY/MONTH/YEAR) -->
+        <!-- =============================================================== -->
+        <section id="tab-overview" class="tab-panel space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white">Company Financial Command &amp; Live P&amp;L</h3>
+              <p class="text-xs text-slate-400">Real-time bank balance, revenue, expenses &amp; automatic Profit/Loss calculation</p>
+            </div>
+            <div class="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800 gap-1">
+              <button onclick="setFinancePeriod('live')" data-period="live" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">LIVE</button>
+              <button onclick="setFinancePeriod('day')" data-period="day" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">DAY</button>
+              <button onclick="setFinancePeriod('month')" data-period="month" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">MONTH</button>
+              <button onclick="setFinancePeriod('year')" data-period="year" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">YEAR</button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-5 border-cyan-500/35">
+              <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Total Company Balance</div>
+              <div id="finCompanyBalance" class="text-2xl font-black text-white mt-1.5">₹0</div>
+              <div id="finBalanceNote" class="text-[11px] text-slate-400 mt-1">Opening + Net P&amp;L</div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border-emerald-500/35">
+              <div id="finRevLabel" class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Revenue</div>
+              <div id="finRevenue" class="text-2xl font-black text-emerald-300 mt-1.5">₹0</div>
+              <div class="text-[11px] text-slate-400 mt-1">All 6 Business Streams</div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border-rose-500/35">
+              <div id="finExpLabel" class="text-[11px] uppercase tracking-wider text-rose-300 font-bold">Expenses</div>
+              <div id="finExpenses" class="text-2xl font-black text-rose-300 mt-1.5">₹0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Feed, Diesel, Bills &amp; PF</div>
+            </div>
+            <div id="finNetCard" class="glass-card rounded-2xl p-5 border-emerald-400/50">
+              <div id="finNetBadge" class="text-[11px] uppercase tracking-wider font-extrabold text-emerald-300">NET PROFIT</div>
+              <div id="finNetValue" class="text-2xl font-black text-emerald-300 mt-1.5">₹0</div>
+              <div id="finMarginText" class="text-[11px] text-slate-300 mt-1">Margin: 0%</div>
+            </div>
+          </div>
+
+          <!-- 6-Stream Revenue Breakdown + Quick Status -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="glass-card rounded-2xl p-5 lg:col-span-2">
+              <h4 class="text-sm font-extrabold text-white mb-4">6-Stream Revenue Distribution</h4>
+              <div id="streamBarsContainer" class="space-y-3"></div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h4 class="text-sm font-extrabold text-white mb-2">4-Site Network Health</h4>
+              <div id="overviewSiteStatus" class="space-y-2.5 text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- MODULE 2: 4-SITE LIVE IOT & AI CCTV CONTROL                     -->
+        <!-- =============================================================== -->
+        <section id="tab-iot" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white">4-Site Live IoT Automation &amp; AI CCTV Grid</h3>
+              <p class="text-xs text-slate-400">Bagalpur Middle Hub (1 JioAirFiber) → Bahanaga, Bararadia &amp; Santragadia</p>
+            </div>
+            <button onclick="toggleCctvNightVision()" id="cctvVisionBtn" class="btn-neon px-3.5 py-2 rounded-xl bg-slate-900 border border-cyan-400/45 text-cyan-300 text-xs font-bold">
+              Switch to Night Vision IR
+            </button>
+          </div>
+
+          <div id="sitesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- MODULE 3: POS BILLING, INVOICES & COMPANY BILL PAYMENTS         -->
+        <!-- =============================================================== -->
+        <section id="tab-billing" class="tab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <!-- Create Customer Invoice -->
+            <div id="posFormCard" class="glass-card rounded-2xl p-5 border-emerald-500/35">
+              <h3 class="text-base font-extrabold text-white mb-1">Create Digital Customer Bill</h3>
+              <p class="text-xs text-slate-400 mb-4">Auto-syncs with Company P&amp;L &amp; generates printable PDF receipt</p>
+              <form id="invoiceForm" class="space-y-3">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Business Site</label>
+                  <select id="invSite" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs text-white focus:border-emerald-400 outline-none">
+                    <option value="Santragadia Chicken Shop">Santragadia Chicken Shop</option>
+                    <option value="Bagalpur Rose & Agri">Bagalpur Rose &amp; Agri</option>
+                    <option value="Bararadia Broiler & Fish">Bararadia Broiler &amp; Fish</option>
+                    <option value="Bahanaga Tractor & HQ">Bahanaga Tractor &amp; HQ</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Customer Name</label>
+                    <input id="invCustomer" type="text" required placeholder="e.g. Ramesh Das" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:border-emerald-400 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Payment Mode</label>
+                    <select id="invMode" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:border-emerald-400 outline-none">
+                      <option value="Joint UPI QR">Joint UPI QR</option>
+                      <option value="Cash">Cash</option>
+                      <option value="Bank Transfer">Bank Transfer</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Item / Service Description</label>
+                  <input id="invItem" type="text" required placeholder="e.g. Fresh Dressed Chicken / Rose Bundles" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:border-emerald-400 outline-none" />
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Qty (kg/pcs)</label>
+                    <input id="invQty" type="number" step="0.1" min="0.1" value="2" required class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white focus:border-emerald-400 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Rate (₹)</label>
+                    <input id="invRate" type="number" min="1" value="220" required class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white focus:border-emerald-400 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Discount (₹)</label>
+                    <input id="invDiscount" type="number" min="0" value="0" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white focus:border-emerald-400 outline-none" />
+                  </div>
+                </div>
+                <button type="submit" class="btn-neon w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-xs shadow-[0_0_18px_rgba(16,185,129,0.3)]">
+                  + Generate &amp; Save Bill
+                </button>
+              </form>
+            </div>
+
+            <!-- Invoices List -->
+            <div class="glass-card rounded-2xl p-5 xl:col-span-2">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-extrabold text-white">Recent Sales Invoices</h3>
+                <span id="invoiceCountBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-xs font-bold text-emerald-300">0 Bills</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                      <th class="py-2 px-2">Bill ID</th>
+                      <th class="py-2 px-2">Customer &amp; Site</th>
+                      <th class="py-2 px-2">Item</th>
+                      <th class="py-2 px-2">Mode</th>
+                      <th class="py-2 px-2 text-right">Amount</th>
+                      <th class="py-2 px-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invoiceTableBody" class="divide-y divide-slate-800/70"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Company Bill Payments & Expenses -->
+          <div id="expenseSection" class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="glass-card rounded-2xl p-5 border-amber-500/35">
+              <h3 class="text-base font-extrabold text-white mb-1">Record Company Bill / Expense</h3>
+              <p class="text-xs text-slate-400 mb-4">Feed, diesel, JioAirFiber, electricity, PF challan</p>
+              <form id="expenseForm" class="space-y-3">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Category</label>
+                  <select id="expCat" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs text-white focus:border-amber-400 outline-none">
+                    <option value="Poultry Feed & Chicks">Poultry Feed &amp; Chicks</option>
+                    <option value="Tractor Diesel & Service">Tractor Diesel &amp; Service</option>
+                    <option value="JioAirFiber & Electricity">JioAirFiber &amp; Electricity</option>
+                    <option value="EPFO PF / ESIC Challan">EPFO PF / ESIC Challan</option>
+                    <option value="Rose Fertilizer & Medicine">Rose Fertilizer &amp; Medicine</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Bill Note / Vendor</label>
+                  <input id="expNote" type="text" required placeholder="e.g. Balasore Feed 20 Bags" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:border-amber-400 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Amount Paid (₹)</label>
+                  <input id="expAmt" type="number" min="1" required placeholder="5000" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:border-amber-400 outline-none" />
+                </div>
+                <button type="submit" class="btn-neon w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-xs">
+                  + Save Bill Payment
+                </button>
+              </form>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 xl:col-span-2">
+              <h3 class="text-base font-extrabold text-white mb-3">Company Expense &amp; Bill Payment Ledger</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                      <th class="py-2 px-2">Date</th>
+                      <th class="py-2 px-2">Category</th>
+                      <th class="py-2 px-2">Description</th>
+                      <th class="py-2 px-2">Status</th>
+                      <th class="py-2 px-2 text-right">Amount</th>
+                      <th class="py-2 px-2 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expenseTableBody" class="divide-y divide-slate-800/70"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- MODULE 4: 20-WORKER HR, ATTENDANCE & AUTOMATIC PF SALARY SLIPS  -->
+        <!-- =============================================================== -->
+        <section id="tab-hr" class="tab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="glass-card rounded-2xl p-4 border-cyan-500/30">
+              <div class="text-[11px] uppercase text-cyan-300 font-bold">Total Active Workers</div>
+              <div id="hrTotalWorkers" class="text-2xl font-black text-white mt-1">20</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 border-emerald-500/30">
+              <div class="text-[11px] uppercase text-emerald-300 font-bold">Monthly Net Payroll</div>
+              <div id="hrTotalNetPay" class="text-2xl font-black text-emerald-300 mt-1">₹0</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 border-amber-500/30">
+              <div class="text-[11px] uppercase text-amber-300 font-bold">Total EPFO PF Challan (25%)</div>
+              <div id="hrTotalPfChallan" class="text-2xl font-black text-amber-300 mt-1">₹0</div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-extrabold text-white">20-Worker Attendance, Auto PF (12%) &amp; Salary Slips</h3>
+                <p class="text-xs text-slate-400">Click Present Days (+/-) to update live salary &amp; print official PDF Payslip</p>
+              </div>
+              <select id="hrSiteFilter" onchange="renderHrTable()" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white outline-none">
+                <option value="ALL">All 4 Sites</option>
+                <option value="Bagalpur Hub">Bagalpur Hub</option>
+                <option value="Bararadia Farm">Bararadia Farm</option>
+                <option value="Santragadia Shop">Santragadia Shop</option>
+                <option value="Bahanaga HQ">Bahanaga HQ</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                    <th class="py-2.5 px-2">Worker &amp; UAN</th>
+                    <th class="py-2.5 px-2">Site &amp; Role</th>
+                    <th class="py-2.5 px-2 text-center">Present Days (/30)</th>
+                    <th class="py-2.5 px-2 text-right">Basic</th>
+                    <th class="py-2.5 px-2 text-right">PF (12%) + ESIC</th>
+                    <th class="py-2.5 px-2 text-right">Net In-Hand</th>
+                    <th class="py-2.5 px-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="hrTableBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- MODULE 5: ADMIN USER ACCESS, CUSTOM PERMISSIONS & DATA CONTROL  -->
+        <!-- =============================================================== -->
+        <section id="tab-users" class="tab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="glass-card rounded-2xl p-5 border-cyan-500/35">
+              <h3 class="text-base font-extrabold text-white mb-1">Add New Portal User</h3>
+              <p class="text-xs text-slate-400 mb-4">Create custom login for HR, Manager, or Shop Staff</p>
+              <form id="addUserForm" class="space-y-3">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Full Name / Display Label</label>
+                  <input id="newUserLabel" type="text" required placeholder="e.g. Suresh (HR Assistant)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:border-cyan-400 outline-none" />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Login Username</label>
+                    <input id="newUserUsername" type="text" required placeholder="suresh_hr" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:border-cyan-400 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Password</label>
+                    <input id="newUserPass" type="text" required value="1234" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:border-cyan-400 outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Access Level / Role</label>
+                  <select id="newUserRole" onchange="presetNewUserPerms()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs text-white focus:border-cyan-400 outline-none">
+                    <option value="hr">HR / Office Manager</option>
+                    <option value="shop">Shop Staff (POS)</option>
+                    <option value="admin">Co-Admin / Partner</option>
+                  </select>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+                  <div class="text-[10px] uppercase tracking-wider font-bold text-cyan-400">Custom Access Permissions</div>
+                  <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-300">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="np_overview" class="accent-cyan-400"> P&amp;L Balance</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="np_iot" class="accent-cyan-400"> 4-Site IoT/CCTV</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="np_billing" checked class="accent-cyan-400"> POS Billing</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="np_expenses" checked class="accent-cyan-400"> Bill Expenses</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="np_hr" checked class="accent-cyan-400"> HR &amp; PF Slip</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="np_delete" class="accent-rose-400"> Delete Data</label>
+                  </div>
+                </div>
+                <button type="submit" class="btn-neon w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-extrabold text-xs shadow-[0_0_18px_rgba(34,211,238,0.3)]">
+                  + Create Active User
+                </button>
+              </form>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 xl:col-span-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-extrabold text-white">Portal Users — Permissions, Block, Delete &amp; Wipe Data</h3>
+                  <p class="text-xs text-slate-400">Click "Perms" to customize exact HR / Staff access. Blocked users cannot log in.</p>
+                </div>
+                <span id="userCountBadge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-xs font-bold text-cyan-300">0 Users</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                      <th class="py-2.5 px-2">User &amp; Login ID</th>
+                      <th class="py-2.5 px-2">Allowed Permissions</th>
+                      <th class="py-2.5 px-2 text-center">Status</th>
+                      <th class="py-2.5 px-2 text-center">Entries</th>
+                      <th class="py-2.5 px-2 text-right">Admin Master Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTableBody" class="divide-y divide-slate-800/70"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- MODULE 6: PORTAL LIVE UPDATE & SYSTEM SETTINGS (ADMIN ONLY)     -->
+        <!-- =============================================================== -->
+        <section id="tab-settings" class="tab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-5 border-cyan-500/35">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-base font-extrabold text-white">Live Portal Branding &amp; Config Update</h3>
+                <span id="settingsVersionBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">v2.5 Live</span>
+              </div>
+              <p class="text-xs text-slate-400 mb-4">Update company name, opening bank balance, or live staff notice anytime</p>
+              <form id="portalConfigForm" class="space-y-3">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Company / Portal Name</label>
+                  <input id="cfgCompanyName" type="text" required class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs text-white focus:border-cyan-400 outline-none" />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Main Hub Subtitle</label>
+                    <input id="cfgHubSub" type="text" required class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs text-white focus:border-cyan-400 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Opening Bank Balance (₹)</label>
+                    <input id="cfgOpeningBal" type="number" required class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs text-white focus:border-cyan-400 outline-none" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div class="col-span-2">
+                    <label class="block text-xs text-slate-300 mb-1">Live Staff Notice Banner (Optional)</label>
+                    <input id="cfgNotice" type="text" placeholder="e.g. Salary credited on 3rd • PF ECR filed" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs text-white focus:border-cyan-400 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-300 mb-1">Version Tag</label>
+                    <input id="cfgVersion" type="text" required class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs text-white focus:border-cyan-400 outline-none" />
+                  </div>
+                </div>
+                <button type="submit" class="btn-neon w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-extrabold text-xs shadow-[0_0_18px_rgba(34,211,238,0.3)]">
+                  Save &amp; Apply Live Update
+                </button>
+              </form>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 border-amber-500/35 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="text-base font-extrabold text-white mb-1">Website Update &amp; Zero-Data-Loss Backup</h3>
+                <p class="text-xs text-slate-400 mb-4">Jab bhi aap future mein naya HTML update upload karein, pehle yahan se 1-Click Backup download karein aur update ke baad Restore kar lein.</p>
+                <div class="space-y-2.5">
+                  <button onclick="exportPortalBackup()" class="btn-neon w-full py-3 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold flex items-center justify-between transition">
+                    <span>1. Download Full Data Backup (.JSON)</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-[10px]">SAFE EXPORT</span>
+                  </button>
+
+                  <label class="btn-neon w-full py-3 px-4 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-300 text-xs font-extrabold flex items-center justify-between cursor-pointer transition">
+                    <span>2. Restore / Import Backup (.JSON)</span>
+                    <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-[10px]">UPLOAD JSON</span>
+                    <input type="file" id="importBackupInput" accept=".json" onchange="importPortalBackup(event)" class="hidden" />
+                  </label>
+
+                  <button onclick="resetFactoryDemo()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center justify-between transition">
+                    <span>3. Reset Portal to Factory Demo Data</span>
+                    <span class="text-[10px] opacity-80">ADMIN ONLY</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 space-y-1">
+                <div class="font-bold text-amber-300">Free Live Hosting Checklist:</div>
+                <div>• Rename this file to <code class="text-cyan-300">index.html</code> inside a folder.</div>
+                <div>• Drag &amp; drop folder at <strong class="text-white">app.netlify.com/drop</strong> (100% Free).</div>
+                <div>• Open live link on phone Chrome → <strong>Add to Home Screen</strong> (Free App!).</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: PRINTABLE INVOICE / PF SALARY SLIP VIEWER                    -->
+  <!-- ===================================================================== -->
+  <div id="docModal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl bg-white text-slate-900 rounded-2xl overflow-hidden shadow-2xl my-auto">
+      <div class="no-print bg-slate-900 px-4 py-3 flex items-center justify-between border-b border-slate-700">
+        <span class="text-xs font-bold text-cyan-300">Official Printable Document Preview</span>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Print / Save PDF</button>
+          <button onclick="closeModal('docModal')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Close</button>
+        </div>
+      </div>
+      <div id="printArea" class="bg-white text-slate-900"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CUSTOM CONFIRMATION DIALOG (NO alert/confirm)                -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-6 border border-rose-500/45">
+      <h3 id="confirmTitle" class="text-sm font-extrabold text-white">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-slate-300 mt-2 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: ADMIN CUSTOM PERMISSION MANAGER (HR / STAFF ACCESS)          -->
+  <!-- ===================================================================== -->
+  <div id="permModal" class="hidden fixed inset-0 z-[105] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 border border-cyan-400/50 shadow-[0_0_45px_rgba(34,211,238,0.22)]">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+        <div>
+          <h3 id="permModalTitle" class="text-sm font-extrabold text-white">Edit User Permissions</h3>
+          <p id="permModalSub" class="text-[11px] text-cyan-300"></p>
+        </div>
+        <button onclick="closeModal('permModal')" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs mb-5">
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer">
+          <div><div class="font-bold text-white">Executive P&amp;L &amp; Company Balance</div><div class="text-[10px] text-slate-400">View Live/Day/Month/Year profit &amp; bank balance</div></div>
+          <input type="checkbox" id="pm_overview" class="w-4 h-4 accent-cyan-400" />
+        </label>
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer">
+          <div><div class="font-bold text-white">4-Site Live IoT &amp; CCTV Control</div><div class="text-[10px] text-slate-400">Toggle sprinklers, lights, laser &amp; view CCTV grid</div></div>
+          <input type="checkbox" id="pm_iot" class="w-4 h-4 accent-cyan-400" />
+        </label>
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer">
+          <div><div class="font-bold text-white">POS Billing &amp; Invoice Creation</div><div class="text-[10px] text-slate-400">Create customer bills &amp; print PDF receipts</div></div>
+          <input type="checkbox" id="pm_billing" class="w-4 h-4 accent-cyan-400" />
+        </label>
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer">
+          <div><div class="font-bold text-white">Company Bill Payments &amp; Expenses</div><div class="text-[10px] text-slate-400">Record feed, diesel, JioAirFiber &amp; PF challans</div></div>
+          <input type="checkbox" id="pm_expenses" class="w-4 h-4 accent-cyan-400" />
+        </label>
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer">
+          <div><div class="font-bold text-white">20-Worker HR, Attendance &amp; PF Slip</div><div class="text-[10px] text-slate-400">Mark attendance &amp; generate PF/ESIC salary slips</div></div>
+          <input type="checkbox" id="pm_hr" class="w-4 h-4 accent-cyan-400" />
+        </label>
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-rose-950/30 border border-rose-500/35 cursor-pointer">
+          <div><div class="font-bold text-rose-300">Allow Deleting Bills / Worker Records</div><div class="text-[10px] text-slate-400">Keep OFF for HR/Staff if only Admin should delete</div></div>
+          <input type="checkbox" id="pm_delete" class="w-4 h-4 accent-rose-500" />
+        </label>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('permModal')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Cancel</button>
+        <button onclick="saveUserPermissions()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 text-xs font-extrabold">Save Permissions</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // SAFE STORAGE & TOAST HELPERS
+    // =========================================================================
+    function safeStorageGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        // Ignore storage errors in restricted iframes
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-200',
+        error:   'bg-rose-950/95 border-rose-400/60 text-rose-200',
+        info:    'bg-slate-900/95 border-cyan-400/60 text-cyan-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-bold shadow-2xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function askConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmAction = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      const fn = pendingConfirmAction;
+      closeModal('confirmModal');
+      pendingConfirmAction = null;
+      if (typeof fn === 'function') fn();
+    });
+
+    // =========================================================================
+    // DEFAULT DATA & CONFIGURATION
+    // =========================================================================
+    const ROLE_CONFIG = {
+      admin: { badgeClass: 'bg-cyan-500/15 border-cyan-400/50 text-cyan-300', defaultPerms: { overview: true, iot: true, billing: true, expenses: true, hr: true, canDelete: true } },
+      hr:    { badgeClass: 'bg-amber-500/15 border-amber-400/50 text-amber-300', defaultPerms: { overview: false, iot: false, billing: true, expenses: true, hr: true, canDelete: false } },
+      shop:  { badgeClass: 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300', defaultPerms: { overview: false, iot: false, billing: true, expenses: false, hr: false, canDelete: false } }
+    };
+
+    const DEFAULT_PORTAL_CONFIG = {
+      companyName: 'AGRI-TECH COMMAND OS',
+      hubSubtitle: 'Bagalpur Central Hub',
+      openingBalance: 303110,
+      notice: '',
+      version: 'v2.5 Live'
+    };
+
+    const DEFAULT_USERS = [
+      { username: 'admin', pass: '1234', role: 'admin', label: 'Owner / Master Admin', status: 'Active', perms: { ...ROLE_CONFIG.admin.defaultPerms } },
+      { username: 'hr',    pass: '1234', role: 'hr',    label: 'HR / Office Manager', status: 'Active', perms: { ...ROLE_CONFIG.hr.defaultPerms } },
+      { username: 'shop',  pass: '1234', role: 'shop',  label: 'Santragadia Shop Staff', status: 'Active', perms: { ...ROLE_CONFIG.shop.defaultPerms } }
+    ];
+
+    const DEFAULT_INVOICES = [
+      { id: 'INV-1041', date: '2026-12-12', site: 'Santragadia Chicken Shop', customer: 'Bikash Panda', item: 'Fresh Dressed Broiler (kg)', qty: 4.5, rate: 220, discount: 0, mode: 'Joint UPI QR', total: 990, createdBy: 'shop' },
+      { id: 'INV-1042', date: '2026-12-12', site: 'Bagalpur Rose & Agri', customer: 'Balasore Flower Mandi', item: 'Red Rose Bundles', qty: 40, rate: 85, discount: 100, mode: 'Bank Transfer', total: 3300, createdBy: 'hr' },
+      { id: 'INV-1043', date: '2026-12-12', site: 'Bararadia Broiler & Fish', customer: 'Soro Wholesale Trader', item: 'Live Broiler Batch (kg)', qty: 120, rate: 145, discount: 200, mode: 'Joint UPI QR', total: 17200, createdBy: 'admin' },
+      { id: 'INV-1044', date: '2026-12-12', site: 'Bahanaga Tractor & HQ', customer: 'Nabin Nayak', item: 'Tractor Bali Trolley (Trips)', qty: 3, rate: 1600, discount: 0, mode: 'Cash', total: 4800, createdBy: 'admin' }
+    ];
+
+    const DEFAULT_EXPENSES = [
+      { id: 'EXP-201', date: '2026-12-12', cat: 'Poultry Feed & Chicks', note: 'Balasore Feed Mill — 10 Bags Finisher', amt: 14200, status: 'PAID', createdBy: 'hr' },
+      { id: 'EXP-202', date: '2026-12-12', cat: 'Tractor Diesel & Service', note: 'HP Pump Bahanaga — 30L Diesel', amt: 2850, status: 'PAID', createdBy: 'admin' },
+      { id: 'EXP-203', date: '2026-12-11', cat: 'JioAirFiber & Electricity', note: 'Bagalpur Hub JioAirFiber Monthly Bill', amt: 707, status: 'PAID', createdBy: 'hr' }
+    ];
+
+    const DEFAULT_WORKERS = [
+      { id: 'EMP-01', name: 'Manoj Jena',      site: 'Bagalpur Hub',     role: 'Office Supervisor',  uan: '101488201001', basic: 12000, days: 30 },
+      { id: 'EMP-02', name: 'Prakash Behera',  site: 'Bagalpur Hub',     role: 'Rose Farm Lead',     uan: '101488201002', basic: 10500, days: 29 },
+      { id: 'EMP-03', name: 'Smita Malik',     site: 'Bagalpur Hub',     role: 'Rose Plucking',      uan: '101488201003', basic: 9000,  days: 30 },
+      { id: 'EMP-04', name: 'Raju Patra',      site: 'Bagalpur Hub',     role: 'Irrigation Helper',  uan: '101488201004', basic: 9500,  days: 28 },
+      { id: 'EMP-05', name: 'Deepak Sahoo',    site: 'Bagalpur Hub',     role: 'Night Security',     uan: '101488201005', basic: 9500,  days: 30 },
+      { id: 'EMP-06', name: 'Santosh Das',     site: 'Bararadia Farm',   role: 'Broiler Shed Lead',  uan: '101488201006', basic: 11500, days: 30 },
+      { id: 'EMP-07', name: 'Bapi Swain',      site: 'Bararadia Farm',   role: 'Poultry Feeder',     uan: '101488201007', basic: 9500,  days: 29 },
+      { id: 'EMP-08', name: 'Kalia Mohanty',   site: 'Bararadia Farm',   role: 'Fish Pond Care',     uan: '101488201008', basic: 10000, days: 30 },
+      { id: 'EMP-09', name: 'Tapan Giri',      site: 'Bararadia Farm',   role: 'Pond Netting',       uan: '101488201009', basic: 9000,  days: 27 },
+      { id: 'EMP-10', name: 'Rina Barik',      site: 'Bararadia Farm',   role: 'Shed Hygiene',       uan: '101488201010', basic: 8800,  days: 30 },
+      { id: 'EMP-11', name: 'Chandan Rout',    site: 'Santragadia Shop', role: 'Shop Billing Lead',  uan: '101488201011', basic: 11000, days: 30 },
+      { id: 'EMP-12', name: 'Bulu Panda',      site: 'Santragadia Shop', role: 'Master Cutter',      uan: '101488201012', basic: 10500, days: 30 },
+      { id: 'EMP-13', name: 'Mitu Sethi',      site: 'Santragadia Shop', role: 'Shop Helper',        uan: '101488201013', basic: 8500,  days: 29 },
+      { id: 'EMP-14', name: 'Sagar Parida',    site: 'Santragadia Shop', role: 'Live Bird Supply',   uan: '101488201014', basic: 9800,  days: 30 },
+      { id: 'EMP-15', name: 'Litu Nayak',      site: 'Santragadia Shop', role: 'Cleaning & Pack',    uan: '101488201015', basic: 8500,  days: 28 },
+      { id: 'EMP-16', name: 'Gopal Majhi',     site: 'Bahanaga HQ',      role: 'Tractor Driver',     uan: '101488201016', basic: 13500, days: 30 },
+      { id: 'EMP-17', name: 'Hemanta Dalei',   site: 'Bahanaga HQ',      role: 'Trolley Loader',     uan: '101488201017', basic: 9500,  days: 29 },
+      { id: 'EMP-18', name: 'Mina Behera',     site: 'Bahanaga HQ',      role: 'Desi Poultry Care',  uan: '101488201018', basic: 9000,  days: 30 },
+      { id: 'EMP-19', name: 'Pintu Lenka',     site: 'Bahanaga HQ',      role: 'Demo Rose Care',     uan: '101488201019', basic: 9000,  days: 30 },
+      { id: 'EMP-20', name: 'Subash Malik',    site: 'Bahanaga HQ',      role: 'Electrical & Tech',  uan: '101488201020', basic: 11000, days: 30 }
+    ];
+
+    const SITES_STATE = [
+      {
+        id: 'bagalpur', name: 'Site 2: Bagalpur Central Hub', gps: '21.358241, 86.770577', link: '0.00 km (Master Hub)',
+        signal: '100% Fiber', battery: '150Ah Inverter (98%)',
+        controls: [
+          { key: 'sprinkler', label: '360° Rose Sprinklers', on: true },
+          { key: 'venturi',   label: '1" Venturi Auto-Dawai', on: false },
+          { key: 'lights',    label: 'IP65 Border Lights', on: true },
+          { key: 'laser',     label: 'Festival Night Laser Show', on: false }
+        ]
+      },
+      {
+        id: 'bahanaga', name: 'Site 1: Bahanaga Home HQ', gps: '21.343848, 86.762955', link: '1.78 km • 206.3° SSW',
+        signal: '-54 dBm (88 Mbps)', battery: 'Home Inverter (100%)',
+        controls: [
+          { key: 'demoSprink', label: 'Demo Plot Sprinklers', on: false },
+          { key: 'blinker',    label: 'Top Red Blinker Light', on: true },
+          { key: 'tractorGps', label: 'Tractor GPS Engine Lock', on: true }
+        ]
+      },
+      {
+        id: 'bararadia', name: 'Site 3: Bararadia Pond & Broiler', gps: '21.380698, 86.756136', link: '2.91 km • 329.1° NNW',
+        signal: '-61 dBm (65 Mbps)', battery: '50W Solar + LiFePO4 (94%)',
+        controls: [
+          { key: 'shedFans',  label: 'Broiler Shed Exhaust Fans', on: true },
+          { key: 'spotlight', label: '20W Anti-Theft LED Spot', on: false },
+          { key: 'siren',     label: 'AI Night Intrusion Siren', on: true }
+        ]
+      },
+      {
+        id: 'santragadia', name: 'Site 4: Santragadia Chicken Shop', gps: '21.377405, 86.718156', link: '5.83 km • 4G AI CCTV',
+        signal: '4G LTE Full', battery: 'Shop UPS (96%)',
+        controls: [
+          { key: 'freezer',   label: '200L Deep Freezer Power', on: true },
+          { key: 'signboard', label: 'LED Shop Signboard', on: true },
+          { key: 'audio',     label: '2-Way Counter Audio', on: true }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE INITIALIZATION
+    // =========================================================================
+    let portalConfig = safeStorageGet('at_config_v2', DEFAULT_PORTAL_CONFIG);
+    let usersList = safeStorageGet('at_users_v2', DEFAULT_USERS).map(u => ({
+      ...u,
+      perms: u.perms ? u.perms : { ...(ROLE_CONFIG[u.role] || ROLE_CONFIG.shop).defaultPerms }
+    }));
+    let invoices = safeStorageGet('at_invoices_v2', DEFAULT_INVOICES);
+    let expenses = safeStorageGet('at_expenses_v2', DEFAULT_EXPENSES);
+    let workers = safeStorageGet('at_workers_v2', DEFAULT_WORKERS);
+
+    let currentUser = null;
+    let activeTab = 'overview';
+    let financePeriod = 'month';
+    let cctvNightMode = false;
+    let pendingConfirmAction = null;
+    let editingPermUsername = null;
+
+    function updateClock() {
+      const el = document.getElementById('liveClock');
+      if (el) el.textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function applyPortalBranding() {
+      const name = portalConfig.companyName || 'AGRI-TECH COMMAND OS';
+      const sub = portalConfig.hubSubtitle || 'Bagalpur Central Hub';
+      const ver = portalConfig.version || 'v2.5 Live';
+      const elMap = {
+        loginBrandTitle: name,
+        loginBrandSub: `${sub} • 4-Site Integrated Portal`,
+        sidebarBrandTitle: name.length > 18 ? name.slice(0, 18) : name,
+        sidebarBrandSub: sub,
+        sidebarVersionTag: ver,
+        settingsVersionBadge: ver
+      };
+      Object.entries(elMap).forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+      const noticeBar = document.getElementById('liveNoticeBar');
+      const noticeTxt = document.getElementById('liveNoticeText');
+      if (portalConfig.notice && portalConfig.notice.trim()) {
+        noticeTxt.textContent = portalConfig.notice.trim();
+        noticeBar.classList.remove('hidden');
+      } else {
+        noticeBar.classList.add('hidden');
+      }
+      const fName = document.getElementById('cfgCompanyName');
+      if (fName) {
+        fName.value = name;
+        document.getElementById('cfgHubSub').value = sub;
+        document.getElementById('cfgOpeningBal').value = portalConfig.openingBalance;
+        document.getElementById('cfgNotice').value = portalConfig.notice || '';
+        document.getElementById('cfgVersion').value = ver;
+      }
+    }
+    applyPortalBranding();
+
+    // =========================================================================
+    // AUTHENTICATION & NAVIGATION
+    // =========================================================================
+    function quickLogin(u, p) {
+      document.getElementById('loginUsername').value = u;
+      document.getElementById('loginPassword').value = p;
+      attemptLogin(u, p);
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      attemptLogin(
+        document.getElementById('loginUsername').value.trim().toLowerCase(),
+        document.getElementById('loginPassword').value.trim()
+      );
+    });
+
+    function attemptLogin(username, password) {
+      const err = document.getElementById('loginError');
+      const userObj = usersList.find(u => u.username.toLowerCase() === username && u.pass === password);
+      if (!userObj) {
+        err.textContent = 'Invalid username or password. Try admin / 1234.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (userObj.status !== 'Active') {
+        err.textContent = `Account "${userObj.username}" is BLOCKED by Master Admin.`;
+        err.classList.remove('hidden');
+        return;
+      }
+
+      err.classList.add('hidden');
+      const cfg = ROLE_CONFIG[userObj.role] || ROLE_CONFIG.shop;
+      const perms = userObj.username === 'admin'
+        ? { overview: true, iot: true, billing: true, expenses: true, hr: true, canDelete: true }
+        : (userObj.perms || cfg.defaultPerms);
+
+      const allowedTabs = [];
+      if (perms.overview) allowedTabs.push('overview');
+      if (perms.iot) allowedTabs.push('iot');
+      if (perms.billing || perms.expenses) allowedTabs.push('billing');
+      if (perms.hr) allowedTabs.push('hr');
+      if (userObj.role === 'admin') {
+        allowedTabs.push('users', 'settings');
+      }
+      if (allowedTabs.length === 0) allowedTabs.push('billing');
+
+      currentUser = { ...userObj, perms, tabs: allowedTabs, badgeClass: cfg.badgeClass };
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('portalShell').classList.remove('hidden');
+      document.getElementById('userDisplayName').textContent = currentUser.label;
+      const badge = document.getElementById('userRoleBadge');
+      badge.textContent = currentUser.role.toUpperCase();
+      badge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border ${currentUser.badgeClass}`;
+
+      applyRoleRestrictions();
+      buildSidebarNav();
+      switchTab(currentUser.tabs[0]);
+      refreshAllViews();
+      showToast(`Welcome, ${currentUser.label}!`, 'success');
+    }
+
+    function logoutPortal() {
+      currentUser = null;
+      document.getElementById('portalShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+      showToast('Logged out securely.', 'info');
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('portalSidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function toggleLaserMode() {
+      const active = document.body.classList.toggle('laser-mode');
+      document.getElementById('laserModeLabel').textContent = active ? 'Festival Laser Glow ON' : 'Normal Neon Glow';
+      showToast(active ? 'Festival Laser Glow Activated!' : 'Normal Neon Glow Restored', 'info');
+    }
+
+    function applyRoleRestrictions() {
+      const expSec = document.getElementById('expenseSection');
+      const posCard = document.getElementById('posFormCard');
+      const invSite = document.getElementById('invSite');
+      const p = currentUser.perms;
+
+      expSec.classList.toggle('hidden', !p.expenses);
+      posCard.classList.toggle('hidden', !p.billing);
+
+      if (currentUser.role === 'shop' && !p.expenses) {
+        invSite.value = 'Santragadia Chicken Shop';
+        invSite.disabled = true;
+      } else {
+        invSite.disabled = false;
+      }
+    }
+
+    const TAB_META = {
+      overview: { label: 'Executive P&L & Balance', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+      iot:      { label: '4-Site Live & IoT', icon: 'M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0' },
+      billing:  { label: 'Billing & Expenses', icon: 'M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z' },
+      hr:       { label: '20-Worker HR & PF', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+      users:    { label: 'Admin User & Permissions', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },
+      settings: { label: 'Update & Settings', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' }
+    };
+
+    function buildSidebarNav() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = currentUser.tabs.map(t => {
+        const m = TAB_META[t];
+        return `
+          <button onclick="switchTab('${t}')" data-nav="${t}" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800/80 transition text-left">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${m.icon}"/></svg>
+            <span>${m.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tab) {
+      if (!currentUser || !currentUser.tabs.includes(tab)) return;
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById(`tab-${tab}`);
+      if (panel) panel.classList.remove('hidden');
+      document.getElementById('pageHeaderTitle').textContent = TAB_META[tab].label;
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const isAct = b.getAttribute('data-nav') === tab;
+        b.className = isAct
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-cyan-500/20 to-emerald-500/15 border border-cyan-400/45 text-cyan-300 shadow-[0_0_16px_rgba(34,211,238,0.16)] text-left'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800/80 border border-transparent transition text-left';
+      });
+      toggleMobileSidebar(false);
+    }
+
+    // =========================================================================
+    // MODULE 1: EXECUTIVE P&L & COMPANY BALANCE
+    // =========================================================================
+    function setFinancePeriod(period) {
+      financePeriod = period;
+      renderOverview();
+    }
+
+    function renderOverview() {
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        const active = btn.getAttribute('data-period') === financePeriod;
+        btn.className = active
+          ? 'period-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-400 text-slate-950 shadow-[0_0_14px_rgba(34,211,238,0.4)]'
+          : 'period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+      });
+
+      const liveInvSum = invoices.reduce((s, i) => s + Number(i.total), 0);
+      const liveExpSum = expenses.reduce((s, e) => s + Number(e.amt), 0);
+      const openingBank = Number(portalConfig.openingBalance) || 303110;
+
+      let rev = 0, exp = 0, labelPrefix = '', streamMult = 1;
+      if (financePeriod === 'live') {
+        rev = liveInvSum;
+        exp = liveExpSum;
+        labelPrefix = 'Live Ledger';
+        streamMult = 0.06;
+      } else if (financePeriod === 'day') {
+        rev = 14800 + liveInvSum;
+        exp = 10900 + liveExpSum;
+        labelPrefix = 'Today';
+        streamMult = 1 / 30;
+      } else if (financePeriod === 'month') {
+        rev = 447000 + liveInvSum;
+        exp = 336000 + liveExpSum;
+        labelPrefix = 'Monthly';
+        streamMult = 1;
+      } else {
+        rev = 5364000 + liveInvSum;
+        exp = 4032000 + liveExpSum;
+        labelPrefix = 'Annual (FY)';
+        streamMult = 12;
+      }
+
+      const net = rev - exp;
+      const isProfit = net >= 0;
+      const companyBalance = openingBank + net;
+      const margin = rev > 0 ? ((net / rev) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('finCompanyBalance').textContent = '₹' + companyBalance.toLocaleString('en-IN');
+      document.getElementById('finBalanceNote').textContent = `Opening ₹${openingBank.toLocaleString('en-IN')} ${isProfit ? '+' : '-'} ₹${Math.abs(net).toLocaleString('en-IN')} (${labelPrefix})`;
+      document.getElementById('finRevLabel').textContent = `${labelPrefix} Revenue`;
+      document.getElementById('finRevenue').textContent = '₹' + rev.toLocaleString('en-IN');
+      document.getElementById('finExpLabel').textContent = `${labelPrefix} Expenses`;
+      document.getElementById('finExpenses').textContent = '₹' + exp.toLocaleString('en-IN');
+
+      const netCard = document.getElementById('finNetCard');
+      const netBadge = document.getElementById('finNetBadge');
+      const netVal = document.getElementById('finNetValue');
+      netCard.className = isProfit
+        ? 'glass-card rounded-2xl p-5 border-emerald-400/60 shadow-[0_0_26px_rgba(16,185,129,0.2)]'
+        : 'glass-card rounded-2xl p-5 border-rose-500/60 shadow-[0_0_26px_rgba(244,63,94,0.25)]';
+      netBadge.className = `text-[11px] uppercase tracking-wider font-extrabold ${isProfit ? 'text-emerald-300' : 'text-rose-400'}`;
+      netBadge.textContent = isProfit ? `${labelPrefix} NET PROFIT` : `${labelPrefix} NET LOSS`;
+      netVal.className = `text-2xl font-black mt-1.5 ${isProfit ? 'text-emerald-300' : 'text-rose-400'}`;
+      netVal.textContent = (isProfit ? '+' : '-') + '₹' + Math.abs(net).toLocaleString('en-IN');
+      document.getElementById('finMarginText').textContent = `Net Margin: ${margin}%`;
+
+      const streams = [
+        { name: 'Santragadia Chicken Shop', base: 220000, color: 'from-emerald-400 to-teal-400' },
+        { name: 'Bararadia Broiler Farm',   base: 95000,  color: 'from-cyan-400 to-blue-400' },
+        { name: 'Sonalika 50HP Tractor',    base: 55000,  color: 'from-amber-400 to-orange-400' },
+        { name: 'Bagalpur Smart Rose Farm', base: 30000,  color: 'from-pink-400 to-rose-400' },
+        { name: 'Bahanaga Desi/Layer Unit', base: 25000,  color: 'from-violet-400 to-purple-400' },
+        { name: 'Bararadia Fish Pond',      base: 22000,  color: 'from-sky-400 to-indigo-400' }
+      ];
+      const maxVal = Math.max(...streams.map(s => s.base * streamMult), 1);
+      document.getElementById('streamBarsContainer').innerHTML = streams.map(s => {
+        const val = Math.round(s.base * streamMult);
+        const pct = Math.max(8, Math.round((val / maxVal) * 100));
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-200">${s.name}</span>
+              <span class="font-mono font-bold text-cyan-300">₹${val.toLocaleString('en-IN')}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r ${s.color}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('overviewSiteStatus').innerHTML = SITES_STATE.map(s => `
+        <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-white truncate">${s.name}</div>
+            <div class="text-[10px] text-slate-400">${s.link} • ${s.signal}</div>
+          </div>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0"></span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // MODULE 2: 4-SITE LIVE IOT & CCTV
+    // =========================================================================
+    function toggleCctvNightVision() {
+      cctvNightMode = !cctvNightMode;
+      document.getElementById('cctvVisionBtn').textContent = cctvNightMode ? 'Switch to Daylight Color' : 'Switch to Night Vision IR';
+      renderSites();
+    }
+
+    function toggleSiteControl(siteId, ctrlKey) {
+      const site = SITES_STATE.find(s => s.id === siteId);
+      if (!site) return;
+      const ctrl = site.controls.find(c => c.key === ctrlKey);
+      if (!ctrl) return;
+      ctrl.on = !ctrl.on;
+      if (ctrlKey === 'laser') {
+        document.body.classList.toggle('laser-mode', ctrl.on);
+        document.getElementById('laserModeLabel').textContent = ctrl.on ? 'Festival Laser Glow ON' : 'Normal Neon Glow';
+      }
+      renderSites();
+      showToast(`${site.name}: ${ctrl.label} ${ctrl.on ? 'ON' : 'OFF'}`, ctrl.on ? 'success' : 'info');
+    }
+
+    function renderSites() {
+      document.getElementById('sitesGrid').innerHTML = SITES_STATE.map(s => `
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="beacon-red"></span>
+                <h4 class="text-sm font-extrabold text-white">${s.name}</h4>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5 font-mono">${s.gps} • ${s.link}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold text-emerald-300">${s.signal}</span>
+          </div>
+
+          <!-- Simulated AI CCTV Live Feed -->
+          <div class="relative h-32 rounded-xl overflow-hidden border border-slate-700/80 ${cctvNightMode ? 'bg-gradient-to-br from-emerald-950 via-slate-950 to-black' : 'bg-gradient-to-br from-slate-900 via-cyan-950/60 to-slate-950'} flex flex-col justify-between p-3">
+            <div class="cctv-scanline absolute inset-0 pointer-events-none"></div>
+            <div class="relative z-10 flex items-center justify-between text-[10px] font-mono">
+              <span class="px-2 py-0.5 rounded bg-rose-600/90 text-white font-bold">● REC LIVE</span>
+              <span class="text-cyan-300">${cctvNightMode ? 'IR NIGHT VISION' : 'HD 1080P COLOR'}</span>
+            </div>
+            <div class="relative z-10 text-center">
+              <div class="text-xs font-extrabold ${cctvNightMode ? 'text-emerald-300' : 'text-white'}">AI 360° PTZ CAM ACTIVE</div>
+              <div class="text-[10px] text-slate-400">Power: ${s.battery}</div>
+            </div>
+          </div>
+
+          <!-- Interactive IoT Switches -->
+          <div class="space-y-2">
+            ${s.controls.map(c => `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                <span class="text-xs font-semibold text-slate-200">${c.label}</span>
+                <button onclick="toggleSiteControl('${s.id}','${c.key}')" class="px-3 py-1 rounded-lg text-[10px] font-extrabold transition ${c.on ? 'bg-emerald-400 text-slate-950 shadow-[0_0_12px_rgba(52,211,153,0.45)]' : 'bg-slate-800 text-slate-400 hover:text-white'}">
+                  ${c.on ? 'ON' : 'OFF'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // MODULE 3: POS BILLING, INVOICES & EXPENSES
+    // =========================================================================
+    document.getElementById('invoiceForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const qty = parseFloat(document.getElementById('invQty').value) || 1;
+      const rate = parseFloat(document.getElementById('invRate').value) || 0;
+      const discount = parseFloat(document.getElementById('invDiscount').value) || 0;
+      const total = Math.max(0, Math.round(qty * rate - discount));
+      const newInv = {
+        id: 'INV-' + (1045 + invoices.length),
+        date: new Date().toISOString().slice(0, 10),
+        site: document.getElementById('invSite').value,
+        customer: document.getElementById('invCustomer').value.trim(),
+        item: document.getElementById('invItem').value.trim(),
+        qty, rate, discount,
+        mode: document.getElementById('invMode').value,
+        total,
+        createdBy: currentUser ? currentUser.username : 'admin'
+      };
+      invoices.unshift(newInv);
+      safeStorageSet('at_invoices_v2', invoices);
+      document.getElementById('invCustomer').value = '';
+      document.getElementById('invItem').value = '';
+      document.getElementById('invDiscount').value = '0';
+      refreshAllViews();
+      showToast(`Invoice ${newInv.id} (₹${total.toLocaleString('en-IN')}) saved!`, 'success');
+    });
+
+    document.getElementById('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amt = parseInt(document.getElementById('expAmt').value, 10) || 0;
+      const newExp = {
+        id: 'EXP-' + (204 + expenses.length),
+        date: new Date().toISOString().slice(0, 10),
+        cat: document.getElementById('expCat').value,
+        note: document.getElementById('expNote').value.trim(),
+        amt,
+        status: 'PAID',
+        createdBy: currentUser ? currentUser.username : 'admin'
+      };
+      expenses.unshift(newExp);
+      safeStorageSet('at_expenses_v2', expenses);
+      document.getElementById('expNote').value = '';
+      document.getElementById('expAmt').value = '';
+      refreshAllViews();
+      showToast(`Expense ₹${amt.toLocaleString('en-IN')} recorded!`, 'success');
+    });
+
+    function deleteInvoice(id) {
+      askConfirm('Delete Invoice?', `Permanently delete bill ${id}? Company balance will recalculate automatically.`, () => {
+        invoices = invoices.filter(i => i.id !== id);
+        safeStorageSet('at_invoices_v2', invoices);
+        refreshAllViews();
+        showToast(`Invoice ${id} deleted.`, 'info');
+      });
+    }
+
+    function deleteExpense(id) {
+      askConfirm('Delete Expense Entry?', `Permanently delete expense ${id}?`, () => {
+        expenses = expenses.filter(e => e.id !== id);
+        safeStorageSet('at_expenses_v2', expenses);
+        refreshAllViews();
+        showToast(`Expense ${id} deleted.`, 'info');
+      });
+    }
+
+    function renderBilling() {
+      const canDel = currentUser && currentUser.perms && currentUser.perms.canDelete;
+      const visibleInvoices = currentUser && currentUser.role === 'shop' && !currentUser.perms.expenses
+        ? invoices.filter(i => i.site === 'Santragadia Chicken Shop')
+        : invoices;
+
+      document.getElementById('invoiceCountBadge').textContent = `${visibleInvoices.length} Bills`;
+      document.getElementById('invoiceTableBody').innerHTML = visibleInvoices.map(inv => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2.5 px-2 font-mono text-cyan-300 font-semibold">${inv.id}<div class="text-[10px] text-slate-500">${inv.date} • by ${inv.createdBy || 'admin'}</div></td>
+          <td class="py-2.5 px-2"><div class="font-semibold text-white">${inv.customer}</div><div class="text-[10px] text-slate-400">${inv.site}</div></td>
+          <td class="py-2.5 px-2 text-slate-300">${inv.item}<div class="text-[10px] text-slate-500">${inv.qty} × ₹${inv.rate}${inv.discount ? ` (-₹${inv.discount})` : ''}</div></td>
+          <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-md bg-slate-800 text-[10px] text-slate-300">${inv.mode}</span></td>
+          <td class="py-2.5 px-2 text-right font-bold text-emerald-300">₹${inv.total.toLocaleString('en-IN')}</td>
+          <td class="py-2.5 px-2 text-right space-x-1 whitespace-nowrap">
+            <button onclick="viewInvoiceModal('${inv.id}')" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-[10px] font-bold">
+              Bill / PDF
+            </button>
+            ${canDel ? `<button onclick="deleteInvoice('${inv.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-[10px] font-bold" title="Delete Bill">✕</button>` : ''}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-500">No invoices recorded yet.</td></tr>';
+
+      document.getElementById('expenseTableBody').innerHTML = expenses.map(e => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2.5 px-2 text-slate-400">${e.date}<div class="text-[10px] text-slate-500">by ${e.createdBy || 'hr'}</div></td>
+          <td class="py-2.5 px-2 font-semibold text-amber-300">${e.cat}</td>
+          <td class="py-2.5 px-2 text-slate-200">${e.note}</td>
+          <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">${e.status}</span></td>
+          <td class="py-2.5 px-2 text-right font-bold text-rose-300">₹${e.amt.toLocaleString('en-IN')}</td>
+          <td class="py-2.5 px-2 text-right">
+            ${canDel ? `<button onclick="deleteExpense('${e.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-[10px] font-bold">Delete</button>` : '<span class="text-[10px] text-slate-600">Locked</span>'}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-500">No expense bills recorded.</td></tr>';
+    }
+
+    function viewInvoiceModal(id) {
+      const inv = invoices.find(i => i.id === id);
+      if (!inv) return;
+      const subTotal = Math.round(inv.qty * inv.rate);
+      const disc = inv.discount || 0;
+      const coName = portalConfig.companyName || 'AGRI-TECH COMMAND OS';
+      document.getElementById('printArea').innerHTML = `
+        <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-teal-950 text-white p-6 flex justify-between items-start">
+          <div>
+            <div class="inline-block px-2 py-0.5 rounded bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold tracking-wider uppercase mb-1.5">Official Digital Tax / Retail Bill</div>
+            <div class="text-xl font-black tracking-tight">${coName}</div>
+            <div class="text-xs text-slate-300 mt-0.5">${inv.site} • ${portalConfig.hubSubtitle || 'Bagalpur Central Hub'}, Odisha</div>
+            <div class="text-[11px] text-cyan-300 mt-0.5">FSSAI &amp; Udyam MSME Registered Enterprise</div>
+          </div>
+          <div class="text-right">
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black mb-1">PAID • VERIFIED</div>
+            <div class="font-mono text-sm font-bold text-white">${inv.id}</div>
+            <div class="text-[11px] text-slate-300">Date: ${inv.date}</div>
+          </div>
+        </div>
+        <div class="p-6 space-y-5 text-xs">
+          <div class="grid grid-cols-2 gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div><div class="text-[10px] uppercase text-slate-500 font-bold">Billed To</div><div class="text-sm font-extrabold text-slate-900">${inv.customer}</div></div>
+            <div class="text-right"><div class="text-[10px] uppercase text-slate-500 font-bold">Payment Mode</div><div class="text-sm font-extrabold text-emerald-700">${inv.mode}</div></div>
+          </div>
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="border-b-2 border-slate-900 text-[10px] uppercase text-slate-600">
+                <th class="py-2 text-left">Item Description</th>
+                <th class="py-2 text-right">Qty</th>
+                <th class="py-2 text-right">Rate</th>
+                <th class="py-2 text-right">Line Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-slate-200">
+                <td class="py-3 font-bold text-slate-900">${inv.item}</td>
+                <td class="py-3 text-right">${inv.qty}</td>
+                <td class="py-3 text-right">₹${inv.rate}</td>
+                <td class="py-3 text-right font-bold">₹${subTotal.toLocaleString('en-IN')}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="flex justify-end">
+            <div class="w-64 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-600"><span>Sub-Total</span><span>₹${subTotal.toLocaleString('en-IN')}</span></div>
+              <div class="flex justify-between text-emerald-700"><span>Discount</span><span>-₹${disc.toLocaleString('en-IN')}</span></div>
+              <div class="flex justify-between text-base font-black text-slate-950 pt-2 border-t-2 border-slate-900"><span>Grand Total</span><span>₹${inv.total.toLocaleString('en-IN')}</span></div>
+            </div>
+          </div>
+          <div class="flex justify-between items-end pt-3 border-t border-dashed border-slate-300 text-[10px] text-slate-500">
+            <div>Computer generated receipt • ${portalConfig.hubSubtitle || 'Bagalpur Command Hub'}</div>
+            <div class="text-right"><div class="font-bold text-slate-800">Authorized Signatory</div><div>${coName}</div></div>
+          </div>
+        </div>
+      `;
+      document.getElementById('docModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // MODULE 4: 20-WORKER HR, ATTENDANCE & AUTOMATIC PF/ESIC PAYSLIP
+    // =========================================================================
+    function calcWorkerPay(w) {
+      const earnedBasic = Math.round((w.basic / 30) * w.days);
+      const empPf = Math.round(earnedBasic * 0.12);
+      const employerPf = Math.round(earnedBasic * 0.12);
+      const pfAdminEdli = Math.round(earnedBasic * 0.01);
+      const esic = Math.round(earnedBasic * 0.0075);
+      const netPay = earnedBasic - empPf - esic;
+      return { earnedBasic, empPf, employerPf, pfAdminEdli, totalPfDeposit: empPf + employerPf + pfAdminEdli, esic, netPay };
+    }
+
+    function adjustWorkerDays(id, delta) {
+      const w = workers.find(x => x.id === id);
+      if (!w) return;
+      w.days = Math.min(30, Math.max(0, w.days + delta));
+      safeStorageSet('at_workers_v2', workers);
+      renderHrTable();
+    }
+
+    function deleteWorker(id) {
+      askConfirm('Remove Worker Record?', `Delete worker ${id} from payroll?`, () => {
+        workers = workers.filter(w => w.id !== id);
+        safeStorageSet('at_workers_v2', workers);
+        renderHrTable();
+        showToast(`Worker ${id} removed.`, 'info');
+      });
+    }
+
+    function renderHrTable() {
+      const canDel = currentUser && currentUser.perms && currentUser.perms.canDelete;
+      const filter = document.getElementById('hrSiteFilter').value;
+      const list = filter === 'ALL' ? workers : workers.filter(w => w.site === filter);
+
+      let totalNet = 0, totalPf = 0;
+      workers.forEach(w => {
+        const c = calcWorkerPay(w);
+        totalNet += c.netPay;
+        totalPf += c.totalPfDeposit;
+      });
+      document.getElementById('hrTotalWorkers').textContent = workers.length;
+      document.getElementById('hrTotalNetPay').textContent = '₹' + totalNet.toLocaleString('en-IN');
+      document.getElementById('hrTotalPfChallan').textContent = '₹' + totalPf.toLocaleString('en-IN');
+
+      document.getElementById('hrTableBody').innerHTML = list.map(w => {
+        const c = calcWorkerPay(w);
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2.5 px-2">
+              <div class="font-bold text-white">${w.name} <span class="text-[10px] font-mono text-cyan-400">(${w.id})</span></div>
+              <div class="text-[10px] font-mono text-slate-400">UAN: ${w.uan}</div>
+            </td>
+            <td class="py-2.5 px-2"><div class="text-slate-200 font-semibold">${w.role}</div><div class="text-[10px] text-slate-400">${w.site}</div></td>
+            <td class="py-2.5 px-2 text-center whitespace-nowrap">
+              <button onclick="adjustWorkerDays('${w.id}',-1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">-</button>
+              <span class="inline-block w-8 text-center font-mono font-bold text-cyan-300">${w.days}</span>
+              <button onclick="adjustWorkerDays('${w.id}',1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">+</button>
+            </td>
+            <td class="py-2.5 px-2 text-right font-mono text-slate-300">₹${c.earnedBasic.toLocaleString('en-IN')}</td>
+            <td class="py-2.5 px-2 text-right font-mono text-rose-300">-₹${(c.empPf + c.esic).toLocaleString('en-IN')}</td>
+            <td class="py-2.5 px-2 text-right font-mono font-extrabold text-emerald-300">₹${c.netPay.toLocaleString('en-IN')}</td>
+            <td class="py-2.5 px-2 text-right space-x-1 whitespace-nowrap">
+              <button onclick="viewSalarySlip('${w.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">
+                Salary Slip
+              </button>
+              ${canDel ? `<button onclick="deleteWorker('${w.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-[10px] font-bold" title="Delete Worker">✕</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function viewSalarySlip(id) {
+      const w = workers.find(x => x.id === id);
+      if (!w) return;
+      const c = calcWorkerPay(w);
+      const totalDed = c.empPf + c.esic;
+      const coName = portalConfig.companyName || 'AGRI-TECH COMMAND OS';
+      document.getElementById('printArea').innerHTML = `
+        <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-cyan-950 text-white p-6 flex justify-between items-start">
+          <div>
+            <div class="inline-block px-2 py-0.5 rounded bg-cyan-400/20 border border-cyan-400/40 text-cyan-300 text-[10px] font-bold uppercase tracking-wider mb-1.5">Confidential Monthly Payslip</div>
+            <div class="text-xl font-black tracking-tight">${coName}</div>
+            <div class="text-xs text-slate-300 mt-0.5">${portalConfig.hubSubtitle || 'Bagalpur Central Command Hub'}, Balasore, Odisha</div>
+          </div>
+          <div class="text-right text-xs">
+            <div class="font-bold text-emerald-300">December 2026</div>
+            <div class="text-slate-300 font-mono mt-0.5">Emp ID: ${w.id}</div>
+            <div class="text-slate-400 font-mono">UAN: ${w.uan}</div>
+          </div>
+        </div>
+        <div class="p-6 space-y-5 text-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div><div class="text-[10px] text-slate-500 uppercase font-bold">Employee Name</div><div class="font-extrabold text-slate-900">${w.name}</div></div>
+            <div><div class="text-[10px] text-slate-500 uppercase font-bold">Designation</div><div class="font-bold text-slate-800">${w.role}</div></div>
+            <div><div class="text-[10px] text-slate-500 uppercase font-bold">Work Site</div><div class="font-bold text-slate-800">${w.site}</div></div>
+            <div><div class="text-[10px] text-slate-500 uppercase font-bold">Paid Days</div><div class="font-extrabold text-emerald-700">${w.days} / 30 Days</div></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-emerald-50 px-3 py-2 font-extrabold text-emerald-900 border-b border-slate-200">Earnings</div>
+              <div class="p-3 space-y-2">
+                <div class="flex justify-between"><span>Earned Basic + DA</span><span class="font-bold">₹${c.earnedBasic.toLocaleString('en-IN')}</span></div>
+                <div class="flex justify-between text-slate-500"><span>Attendance Bonus</span><span>₹0</span></div>
+                <div class="flex justify-between pt-2 border-t border-slate-200 font-extrabold text-slate-900"><span>Gross Earnings</span><span>₹${c.earnedBasic.toLocaleString('en-IN')}</span></div>
+              </div>
+            </div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-rose-50 px-3 py-2 font-extrabold text-rose-900 border-b border-slate-200">Statutory Deductions</div>
+              <div class="p-3 space-y-2">
+                <div class="flex justify-between"><span>Employee EPF (12%)</span><span class="font-bold text-rose-700">₹${c.empPf.toLocaleString('en-IN')}</span></div>
+                <div class="flex justify-between"><span>ESIC Contribution (0.75%)</span><span class="font-bold text-rose-700">₹${c.esic.toLocaleString('en-IN')}</span></div>
+                <div class="flex justify-between pt-2 border-t border-slate-200 font-extrabold text-rose-800"><span>Total Deductions</span><span>₹${totalDed.toLocaleString('en-IN')}</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-950 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Net Payable In-Hand Salary</div>
+              <div class="text-[11px] text-slate-300">Employer EPF + EDLI Contribution: ₹${(c.employerPf + c.pfAdminEdli).toLocaleString('en-IN')} (Deposited to EPFO)</div>
+            </div>
+            <div class="text-2xl font-black text-emerald-300">₹${c.netPay.toLocaleString('en-IN')}</div>
+          </div>
+
+          <div class="flex justify-between items-end pt-2 border-t border-dashed border-slate-300 text-[10px] text-slate-500">
+            <div>EPFO &amp; ESIC Compliant Computer Generated Payslip</div>
+            <div class="text-right font-bold text-slate-800">HR &amp; Payroll Department • ${coName}</div>
+          </div>
+        </div>
+      `;
+      document.getElementById('docModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // MODULE 5: ADMIN USER ACCESS, CUSTOM PERMISSIONS & DATA CONTROL
+    // =========================================================================
+    function presetNewUserPerms() {
+      const role = document.getElementById('newUserRole').value;
+      const dp = (ROLE_CONFIG[role] || ROLE_CONFIG.shop).defaultPerms;
+      document.getElementById('np_overview').checked = dp.overview;
+      document.getElementById('np_iot').checked = dp.iot;
+      document.getElementById('np_billing').checked = dp.billing;
+      document.getElementById('np_expenses').checked = dp.expenses;
+      document.getElementById('np_hr').checked = dp.hr;
+      document.getElementById('np_delete').checked = dp.canDelete;
+    }
+
+    document.getElementById('addUserForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('newUserUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+      const label = document.getElementById('newUserLabel').value.trim();
+      const pass = document.getElementById('newUserPass').value.trim();
+      const role = document.getElementById('newUserRole').value;
+
+      if (usersList.some(u => u.username.toLowerCase() === username)) {
+        showToast(`Username "${username}" already exists!`, 'error');
+        return;
+      }
+
+      const perms = {
+        overview: document.getElementById('np_overview').checked,
+        iot: document.getElementById('np_iot').checked,
+        billing: document.getElementById('np_billing').checked,
+        expenses: document.getElementById('np_expenses').checked,
+        hr: document.getElementById('np_hr').checked,
+        canDelete: document.getElementById('np_delete').checked
+      };
+
+      usersList.push({ username, pass, role, label, status: 'Active', perms });
+      safeStorageSet('at_users_v2', usersList);
+      document.getElementById('newUserLabel').value = '';
+      document.getElementById('newUserUsername').value = '';
+      refreshAllViews();
+      showToast(`User "${username}" created with custom permissions!`, 'success');
+    });
+
+    function openPermModal(username) {
+      const u = usersList.find(x => x.username === username);
+      if (!u) return;
+      editingPermUsername = username;
+      const p = u.perms || (ROLE_CONFIG[u.role] || ROLE_CONFIG.shop).defaultPerms;
+      document.getElementById('permModalTitle').textContent = `Permissions: ${u.label}`;
+      document.getElementById('permModalSub').textContent = `Login ID: ${u.username} (${u.role.toUpperCase()})`;
+      document.getElementById('pm_overview').checked = !!p.overview;
+      document.getElementById('pm_iot').checked = !!p.iot;
+      document.getElementById('pm_billing').checked = !!p.billing;
+      document.getElementById('pm_expenses').checked = !!p.expenses;
+      document.getElementById('pm_hr').checked = !!p.hr;
+      document.getElementById('pm_delete').checked = !!p.canDelete;
+      document.getElementById('permModal').classList.remove('hidden');
+    }
+
+    function saveUserPermissions() {
+      const u = usersList.find(x => x.username === editingPermUsername);
+      if (!u) return;
+      u.perms = {
+        overview: document.getElementById('pm_overview').checked,
+        iot: document.getElementById('pm_iot').checked,
+        billing: document.getElementById('pm_billing').checked,
+        expenses: document.getElementById('pm_expenses').checked,
+        hr: document.getElementById('pm_hr').checked,
+        canDelete: document.getElementById('pm_delete').checked
+      };
+      safeStorageSet('at_users_v2', usersList);
+      closeModal('permModal');
+      refreshAllViews();
+      showToast(`Permissions updated for "${u.username}"!`, 'success');
+    }
+
+    function toggleUserStatus(username) {
+      const u = usersList.find(x => x.username === username);
+      if (!u || u.username === 'admin') return;
+      u.status = u.status === 'Active' ? 'Blocked' : 'Active';
+      safeStorageSet('at_users_v2', usersList);
+      renderUsersTable();
+      showToast(`User "${username}" is now ${u.status}.`, u.status === 'Active' ? 'success' : 'error');
+    }
+
+    function wipeUserData(username) {
+      askConfirm(`Wipe All Data by "${username}"?`, `This will delete every invoice and expense recorded by "${username}".`, () => {
+        invoices = invoices.filter(i => i.createdBy !== username);
+        expenses = expenses.filter(e => e.createdBy !== username);
+        safeStorageSet('at_invoices_v2', invoices);
+        safeStorageSet('at_expenses_v2', expenses);
+        refreshAllViews();
+        showToast(`All entries created by "${username}" wiped!`, 'info');
+      });
+    }
+
+    function deleteUserAccount(username) {
+      if (username === 'admin') return;
+      askConfirm(`Delete User "${username}"?`, `Permanently remove login account "${username}" from the portal?`, () => {
+        usersList = usersList.filter(u => u.username !== username);
+        safeStorageSet('at_users_v2', usersList);
+        renderUsersTable();
+        showToast(`User "${username}" deleted.`, 'info');
+      });
+    }
+
+    function renderUsersTable() {
+      document.getElementById('userCountBadge').textContent = `${usersList.length} Users`;
+      document.getElementById('usersTableBody').innerHTML = usersList.map(u => {
+        const isMaster = u.username === 'admin';
+        const isActive = u.status === 'Active';
+        const invCount = invoices.filter(i => i.createdBy === u.username).length;
+        const expCount = expenses.filter(e => e.createdBy === u.username).length;
+        const p = u.perms || (ROLE_CONFIG[u.role] || ROLE_CONFIG.shop).defaultPerms;
+        const permBadges = [
+          p.overview ? 'P&L' : null,
+          p.iot ? 'IoT' : null,
+          p.billing ? 'POS' : null,
+          p.expenses ? 'Bills' : null,
+          p.hr ? 'HR/PF' : null,
+          p.canDelete ? 'Del' : null
+        ].filter(Boolean);
+
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-3 px-2">
+              <div class="font-bold text-white">${u.label}</div>
+              <div class="text-[10px] font-mono text-slate-400">ID: <span class="text-cyan-300">${u.username}</span> • Pass: ${u.pass}</div>
+            </td>
+            <td class="py-3 px-2">
+              <div class="flex flex-wrap gap-1">
+                ${permBadges.map(b => `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[9px] font-bold text-cyan-200">${b}</span>`).join('')}
+              </div>
+            </td>
+            <td class="py-3 px-2 text-center">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${isActive ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border-rose-500/45'}">
+                ${u.status}
+              </span>
+            </td>
+            <td class="py-3 px-2 text-center text-[11px] text-slate-300">
+              ${invCount}B • ${expCount}E
+            </td>
+            <td class="py-3 px-2 text-right space-x-1 whitespace-nowrap">
+              ${isMaster
+                ? '<span class="text-[10px] text-cyan-400 font-bold px-2">MASTER OWNER</span>'
+                : `
+                  <button onclick="openPermModal('${u.username}')" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-[10px] font-bold transition">
+                    Perms
+                  </button>
+                  <button onclick="toggleUserStatus('${u.username}')" class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${isActive ? 'bg-amber-500/15 hover:bg-amber-500/30 border-amber-500/40 text-amber-300' : 'bg-emerald-500/15 hover:bg-emerald-500/30 border-emerald-500/40 text-emerald-300'}">
+                    ${isActive ? 'Block' : 'Active'}
+                  </button>
+                  <button onclick="wipeUserData('${u.username}')" class="px-2 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 text-[10px] font-bold transition">
+                    Wipe
+                  </button>
+                  <button onclick="deleteUserAccount('${u.username}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[10px] font-bold transition">
+                    Del
+                  </button>
+                `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // MODULE 6: PORTAL LIVE UPDATE, CONFIG & ZERO-DATA-LOSS BACKUP
+    // =========================================================================
+    document.getElementById('portalConfigForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      portalConfig = {
+        companyName: document.getElementById('cfgCompanyName').value.trim() || 'AGRI-TECH COMMAND OS',
+        hubSubtitle: document.getElementById('cfgHubSub').value.trim() || 'Bagalpur Central Hub',
+        openingBalance: parseInt(document.getElementById('cfgOpeningBal').value, 10) || 303110,
+        notice: document.getElementById('cfgNotice').value.trim(),
+        version: document.getElementById('cfgVersion').value.trim() || 'v2.5 Live'
+      };
+      safeStorageSet('at_config_v2', portalConfig);
+      applyPortalBranding();
+      refreshAllViews();
+      showToast('Live Portal Settings & Branding Updated!', 'success');
+    });
+
+    function exportPortalBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        portalConfig,
+        usersList,
+        invoices,
+        expenses,
+        workers
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `agritech_portal_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Full Portal Backup (.JSON) Downloaded!', 'success');
+    }
+
+    function importPortalBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.portalConfig) portalConfig = data.portalConfig;
+          if (Array.isArray(data.usersList)) usersList = data.usersList;
+          if (Array.isArray(data.invoices)) invoices = data.invoices;
+          if (Array.isArray(data.expenses)) expenses = data.expenses;
+          if (Array.isArray(data.workers)) workers = data.workers;
+          safeStorageSet('at_config_v2', portalConfig);
+          safeStorageSet('at_users_v2', usersList);
+          safeStorageSet('at_invoices_v2', invoices);
+          safeStorageSet('at_expenses_v2', expenses);
+          safeStorageSet('at_workers_v2', workers);
+          applyPortalBranding();
+          refreshAllViews();
+          showToast('Backup Restored Successfully! All data synced.', 'success');
+        } catch (err) {
+          showToast('Invalid JSON backup file!', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetFactoryDemo() {
+      askConfirm('Reset All Data to Factory Demo?', 'This will restore default users, bills, expenses & 20 workers. Download a backup first if needed.', () => {
+        portalConfig = { ...DEFAULT_PORTAL_CONFIG };
+        usersList = DEFAULT_USERS.map(u => ({ ...u, perms: { ...u.perms } }));
+        invoices = [...DEFAULT_INVOICES];
+        expenses = [...DEFAULT_EXPENSES];
+        workers = [...DEFAULT_WORKERS];
+        safeStorageSet('at_config_v2', portalConfig);
+        safeStorageSet('at_users_v2', usersList);
+        safeStorageSet('at_invoices_v2', invoices);
+        safeStorageSet('at_expenses_v2', expenses);
+        safeStorageSet('at_workers_v2', workers);
+        applyPortalBranding();
+        refreshAllViews();
+        showToast('Portal reset to clean factory demo.', 'info');
+      });
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function refreshAllViews() {
+      renderOverview();
+      renderSites();
+      renderBilling();
+      renderHrTable();
+      renderUsersTable();
+    }
+  </script>
+</body>
